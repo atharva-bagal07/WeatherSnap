@@ -3,7 +3,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
     id("kotlin-kapt")
     id("com.google.dagger.hilt.android")
-    id("com.google.devtools.ksp")
 }
 android {
     namespace = "com.example.weathersnap"
@@ -23,7 +22,13 @@ android {
     }
 
     buildTypes {
+
+        debug {
+            buildConfigField("Boolean", "ENABLE_LOGGING", "true")
+        }
+
         release {
+            buildConfigField("Boolean", "ENABLE_LOGGING", "false")
             isMinifyEnabled = false
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
@@ -40,6 +45,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.4"
@@ -58,8 +64,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("androidx.activity:activity-compose:1.9.3")
 
-    // ViewModel
-    implementation("androidx.lifecycle:lifecycle-viewmodel-ktx:2.6.1")
+    // CollectasStatewithLifecycle dependency to observe Flows
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.0")
 
     // Compose BOM
     implementation(platform("androidx.compose:compose-bom:2024.02.02"))
@@ -90,8 +96,16 @@ dependencies {
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
 
+    // For RunTime Permission in Compose
+    implementation("com.google.accompanist:accompanist-permissions:0.31.5-beta")
+
     // Coil
     implementation("io.coil-kt:coil-compose:2.4.0")
+
+    // Room dependencies
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
 
     // Testing
     testImplementation("junit:junit:4.13.2")
