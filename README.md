@@ -179,4 +179,4 @@ Requires a connected device or running emulator.
 
 ## Screen Recording
 
-_Add your screen recording link here_
+Link - https://drive.google.com/file/d/1QSrjvg0OL71tGCJcbCyKwQOBk5beFFDw/view?usp=sharing
