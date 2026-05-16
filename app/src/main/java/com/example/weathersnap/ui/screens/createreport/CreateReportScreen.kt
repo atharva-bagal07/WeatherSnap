@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalContext
+import com.example.weathersnap.utils.toFileProviderUri
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -66,12 +70,14 @@ fun CreateReportScreen(
                         text = "Create Report",
                         style = MaterialTheme.typography.headlineLarge,
                         color = DarkBackground,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 20.sp
                     )
                     Text(
                         text = "Capture, compress, annotate",
                         style = MaterialTheme.typography.bodySmall,
-                        color = DarkBackground.copy(alpha = 0.7f)
+                        color = DarkBackground.copy(alpha = 0.7f),
+                        fontSize = 10.sp
                     )
                 }
                 Button(
@@ -164,6 +170,13 @@ fun CreateReportScreen(
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     // Preview area
+                    val imageVisible = uiState.capturedImage != null
+                    val imageAlpha by animateFloatAsState(
+                        targetValue = if (imageVisible) 1f else 0f,
+                        animationSpec = tween(durationMillis = 600),
+                        label = "image_fade"
+                    )
+
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -179,7 +192,9 @@ fun CreateReportScreen(
                                     context
                                 ),
                                 contentDescription = "Captured photo",
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .graphicsLayer { alpha = imageAlpha },
                                 contentScale = ContentScale.Crop
                             )
                         } else {

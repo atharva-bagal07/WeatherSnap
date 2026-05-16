@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 data class CreateReportUiState(
@@ -36,6 +37,11 @@ class CreateReportViewModel @Inject constructor(
     }
 
     fun onImageCaptured(result: CapturedImageResult) {
+        // Clean up previous temp files before storing new ones
+        _uiState.value.capturedImage?.let { old ->
+            deleteSilently(old.originalPath)
+            deleteSilently(old.compressedPath)
+        }
         _uiState.update { it.copy(capturedImage = result) }
     }
 
@@ -47,6 +53,9 @@ class CreateReportViewModel @Inject constructor(
         val state = _uiState.value
         val weather = state.weather ?: return
         val image = state.capturedImage ?: return
+
+        // Prevent double save
+        if (state.isSaving || state.isSaved) return
 
         viewModelScope.launch {
             _uiState.update { it.copy(isSaving = true, error = null) }
@@ -72,10 +81,41 @@ class CreateReportViewModel @Inject constructor(
                         notes = state.notes
                     )
                 )
+                // After save, only delete the original — compressed is now owned by the report
+                deleteSilently(image.originalPath)
                 _uiState.update { it.copy(isSaving = false, isSaved = true) }
             } catch (e: Exception) {
                 _uiState.update { it.copy(isSaving = false, error = e.message) }
             }
+        }
+    }
+
+    fun discardReport() {
+        // Called when user explicitly backs out — clean up temp files
+        _uiState.value.capturedImage?.let { image ->
+            deleteSilently(image.originalPath)
+            deleteSilently(image.compressedPath)
+        }
+        _uiState.update { it.copy(capturedImage = null, notes = "") }
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        // ViewModel is being destroyed without saving — clean up any temp files
+        val state = _uiState.value
+        if (!state.isSaved) {
+            state.capturedImage?.let { image ->
+                deleteSilently(image.originalPath)
+                // Only delete compressed if report wasn't saved
+                deleteSilently(image.compressedPath)
+            }
+        }
+    }
+
+    private fun deleteSilently(path: String) {
+        try {
+            File(path).delete()
+        } catch (_: Exception) {
         }
     }
 }

@@ -306,3 +306,27 @@ private fun formatTimestamp(timestamp: Long): String {
 private fun formatSize(bytes: Long): String {
     return if (bytes < 1024) "$bytes B" else "${bytes / 1024} KB"
 }
+
+
+// Test-only exposed composable
+@Composable
+fun EmptyReportsState_Test() {
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text("📋", style = MaterialTheme.typography.displayMedium)
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "No reports yet",
+                color = TextPrimary,
+                fontWeight = FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleMedium
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Create a report from the weather screen",
+                color = TextSecondary,
+                style = MaterialTheme.typography.bodySmall
+            )
+        }
+    }
+}

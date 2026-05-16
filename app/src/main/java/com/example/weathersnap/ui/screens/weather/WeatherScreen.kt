@@ -425,3 +425,9 @@ private fun ErrorState(message: String) {
         )
     }
 }
+
+// Test-only exposed composable
+@Composable
+fun WeatherCard_Test(weather: WeatherInfo, onCreateReport: () -> Unit) {
+    WeatherCard(weather = weather, onCreateReport = onCreateReport)
+}
