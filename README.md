@@ -63,7 +63,6 @@ Weather fields fetched: `temperature_2m`, `relative_humidity_2m`, `wind_speed_10
     │   │   ├── camera       # CameraScreen + CapturedImageResult
     │   │   └── reports      # SavedReportsScreen + SavedReportsViewModel
     │   ├── theme            # Color, Typography, Theme
-    │   └── components       # Shared composables
     └── utils                # FileUtils (FileProvider URI helper)
 
 ---
