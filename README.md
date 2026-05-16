@@ -66,7 +66,7 @@ Weather fields fetched: `temperature_2m`, `relative_humidity_2m`, `wind_speed_10
     │   └── components       # Shared composables
     └── utils                # FileUtils (FileProvider URI helper)
 
-    ---
+---
 
 ## Setup
 
